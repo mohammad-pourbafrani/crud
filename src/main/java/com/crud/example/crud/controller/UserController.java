@@ -1,6 +1,8 @@
 package com.crud.example.crud.controller;
 
 import com.crud.example.crud.entity.UserEntity;
+import com.crud.example.crud.failure.UserNotFoundException;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -21,7 +23,7 @@ public class UserController {
 
     // CREATE
     @PostMapping
-    public UserEntity createUser(@RequestBody UserEntity user) {
+    public UserEntity createUser(@Valid @RequestBody UserEntity user) {
         return userRepository.save(user);
     }
 
@@ -58,17 +60,17 @@ public class UserController {
     // READ by ID
     @GetMapping("/{id}")
     public UserEntity getUserById(@PathVariable Integer id) {
-        return userRepository.findById(id).orElse(null);
+        return userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("User not found with id: " + id));
     }
 
     // UPDATE
     @PutMapping("/{id}")
-    public UserEntity updateUser(@PathVariable Integer id, @RequestBody UserEntity updatedUser) {
+    public UserEntity updateUser(@PathVariable Integer id, @Valid @RequestBody UserEntity updatedUser) {
         return userRepository.findById(id).map(user -> {
             user.setName(updatedUser.getName());
             user.setEmail(updatedUser.getEmail());
             return userRepository.save(user);
-        }).orElse(null);
+        }).orElseThrow(() -> new UserNotFoundException("User not found with id: " + id));
     }
 
     // DELETE
