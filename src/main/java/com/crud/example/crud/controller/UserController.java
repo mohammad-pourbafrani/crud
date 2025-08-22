@@ -1,5 +1,9 @@
 package com.crud.example.crud.controller;
+
 import com.crud.example.crud.entity.UserEntity;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
 import com.crud.example.crud.repository.UserRepository;
 
@@ -25,6 +29,30 @@ public class UserController {
     @GetMapping
     public List<UserEntity> getAllUsers() {
         return userRepository.findAll();
+    }
+
+    @GetMapping("/page")
+    public Page<UserEntity> getUsersByPage(
+            @RequestParam int page,
+            @RequestParam int size,
+            @RequestParam(required = false) String sortBy
+    ) {
+        if (sortBy != null) {
+            return userRepository.findAll(PageRequest.of(page, size, Sort.by(sortBy).descending()));
+        }
+        return userRepository.findAll(PageRequest.of(page, size));
+    }
+
+    //search by name
+    @GetMapping("/searchByName")
+    public List<UserEntity> getUsersByName(@RequestParam String name) {
+        return userRepository.findByNameContainingIgnoreCase(name);
+    }
+
+    //search by email
+    @GetMapping("/searchByEmail")
+    public List<UserEntity> getUsersByEmail(@RequestParam String email) {
+        return userRepository.findByEmailContainingIgnoreCase(email);
     }
 
     // READ by ID
